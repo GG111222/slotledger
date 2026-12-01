@@ -1,0 +1,20 @@
+# OpenSSF criticality score for this repository, using the workflow's own read-only token.
+name: Criticality score
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go install github.com/ossf/criticality_score/v2/cmd/criticality_score@latest
+      - run: criticality_score -depsdev-disable "https://github.com/${{ github.repository }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
